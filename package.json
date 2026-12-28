@@ -1,0 +1,16 @@
+{
+  "name": "form4-whale-radar",
+  "version": "1.0.0",
+  "description": "Form 4 Whale Radar — Live SEC Form 4 Insider Buying & Cluster Signal Portal (Cloud Run / Firestore / Firebase Auth ready)",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form 4 Whale Radar — SEC Insider Buying &amp; Cluster Signals</title>
+<style>
+:root {
+  --bg: #05080f;
+  --panel: #0b1220;
+  --panel-2: #101a2d;
+  --panel-3: #14223a;
+  --border: #1d2c44;
+  --border-hi: #2a4063;
+  --text: #e6eefc;
+  --muted: #8ea1be;
+  --dim: #627694;
+  --accent: #38bdf8;
+  --green: #10b981;
+  --green-soft: rgba(16, 185, 129, 0.14);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(circle at 12% -5%, #0f1f38 0%, var(--bg) 42%), var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.48;
+  min-height: 100vh;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Nav */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(5, 8, 15, 0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 62px;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #10b981, #0ea5e9);
+  color: #041019;
+  font-family: var(--mono);
+  font-weight: 800;
+  font-size: 0.82rem;
+}
+.brand-sub { color: var(--muted); font-weight: 400; font-size: 0.82rem; }
+.nav-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #10b981, #0ea5e9);
+  color: #041019;
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 8px 13px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.btn:hover { filter: brightness(1.08); text-decoration: none; }
+.btn-ghost {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+.btn-ghost:hover { border-color: var(--border-hi); background: var(--panel-3); }
+.btn-sm { padding: 5px 10px; font-size: 0.76rem; border-radius: 6px; }
+.btn-toggle.active {
+  background: var(--green-soft);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.45);
+}
+.btn-toggle.active-amber {
+  background: var(--amber-soft);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+/* Status Pill */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+.dot.live { background: var(--green); box-shadow: 0 0 8px rgba(16, 185, 129, 0.75); }
+
+/* Layout */
+main { padding: 22px 0 42px; }
+.hero-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+h1 { margin: 0 0 4px; font-size: 1.55rem; letter-spacing: -0.02em; }
+.subtitle { margin: 0; color: var(--muted); font-size: 0.9rem; max-width: 720px; }
+
+/* Banner */
+.notice {
+  display: none;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.08);
+  color: #fde68a;
+  font-size: 0.82rem;
+}
+.notice.show { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* KPI Strip */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+@media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 500px) { .kpi-grid { grid-template-columns: 1fr; } }
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.kpi-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.kpi-val { font-family: var(--mono); font-size: 1.45rem; font-weight: 700; color: var(--text); }
+.kpi-val.green { color: #34d399; }
+.kpi-val.amber { color: #fbbf24; }
+.kpi-val.cyan { color: #38bdf8; }
+.kpi-sub { font-size: 0.74rem; color: var(--dim); margin-top: 3px; }
+
+/* Panels */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.panel-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: rgba(16, 26, 45, 0.55);
+}
+.panel-title { font-size: 0.9rem; font-weight: 700; letter-spacing: 0.01em; }
+.panel-body { padding: 14px 16px; }
+
+/* Cluster Cards */
+.cluster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+}
+.cluster-card {
+  background: var(--panel-2);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: 9px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.cluster-card:hover { border-color: rgba(245, 158, 11, 0.65); transform: translateY(-1px); }
+.cluster-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ticker { font-family: var(--mono); font-weight: 800; color: #f8fafc; font-size: 0.96rem; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  font-family: var(--mono);
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+.badge-cluster { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245, 158, 11, 0.32); }
+.badge-buy { background: var(--green-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.3); }
+.badge-sample { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.3); }
+
+/* Watchlists */
+.wl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.wl-card {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 11px 13px;
+}
+.wl-card.paused { opacity: 0.58; }
+.wl-form { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+
+input, select {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 0.82rem;
+  font-family: inherit;
+}
+input:focus, select:focus { outline: none; border-color: var(--accent); }
+.search-input { min-width: 240px; }
+
+/* Table */
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+th {
+  text-align: left;
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  background: #0d1626;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+th.num, td.num { text-align: right; }
+td {
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(29, 44, 68, 0.55);
+  vertical-align: middle;
+}
+tbody tr:hover { background: rgba(56, 189, 248, 0.04); }
+.company-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+.val-hi { color: #34d399; font-weight: 700; }
+.empty { text-align: center; color: var(--muted); padding: 28px 16px; }
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 18px 0 32px;
+  color: var(--dim);
+  font-size: 0.78rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.foot-links { display: flex; gap: 14px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <div class="brand">
+      <span class="brand-mark">F4</span>
+      <span>Form 4 Whale Radar</span>
+      <span class="brand-sub">by Diaphano Data</span>
+    </div>
+    <div class="nav-links">
+      <span class="pill" id="source-pill"><span class="dot" id="source-dot"></span><span id="source-text">Loading feed…</span></span>
+      <a class="btn btn-ghost btn-sm" href="https://diaphano.us/insiders/" target="_blank" rel="noopener noreferrer">Diaphano Insiders</a>
+      <a class="btn btn-ghost btn-sm" href="https://diaphano.us/api/" target="_blank" rel="noopener noreferrer">Data API</a>
+      <a class="btn btn-sm" id="pro-cta" href="https://diaphano.us/insiders/" target="_blank" rel="noopener noreferrer">Upgrade to Pro &rarr;</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero-row">
+    <div>
+      <h1>SEC Form 4 Insider Buying Terminal</h1>
+      <p class="subtitle">Track open-market insider purchases, multi-executive cluster buys, and custom ticker watchlists sourced from SEC EDGAR filings via Diaphano Data.</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" id="refresh-btn" type="button">↻ Refresh Cache</button>
+    </div>
+  </div>
+
+  <div class="notice" id="fallback-notice">
+    <span><strong>Preview Mode:</strong> Upstream feed (<code>diaphano.us/insiders/api</code>) is warming up or temporarily unreachable — showing sample Form 4 records until live JSON arrives. Links open real SEC EDGAR Form 4 filing searches.</span>
+    <span class="mono" id="cached-at-lbl">—</span>
+  </div>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Total Buy Volume</div>
+      <div class="kpi-val green" id="kpi-volume">—</div>
+      <div class="kpi-sub" id="kpi-buys-sub">0 transactions shown</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Cluster Buys</div>
+      <div class="kpi-val amber" id="kpi-clusters">—</div>
+      <div class="kpi-sub" id="kpi-clusters-sub">Multi-insider accumulation</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Distinct Tickers</div>
+      <div class="kpi-val cyan" id="kpi-tickers">—</div>
+      <div class="kpi-sub">Active issuers with open-mkt buys</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Latest Filing Date</div>
+      <div class="kpi-val" id="kpi-latest">—</div>
+      <div class="kpi-sub" id="kpi-cache-sub">120s server cache</div>
+    </div>
+  </section>
+
+  <section class="panel" id="clusters-panel">
+    <div class="panel-head">
+      <span class="panel-title">Active Cluster Buy Signals</span>
+      <span class="mono" style="font-size:0.74rem;color:var(--muted)" id="clusters-meta">Click a cluster to filter table</span>
+    </div>
+    <div class="panel-body">
+      <div class="cluster-grid" id="clusters-grid"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <span class="panel-title">Saved Watchlists <span class="badge badge-sample" id="storage-badge">in-memory</span></span>
+      <form class="wl-form" id="wl-form">
+        <input id="wl-label" placeholder="Rule name (e.g. AMD whales)" required maxlength="60">
+        <input id="wl-ticker" placeholder="Ticker" style="width:86px" maxlength="16">
+        <input id="wl-min" type="number" min="0" step="1000" placeholder="Min USD" style="width:108px">
+        <label style="font-size:0.76rem;color:var(--muted);display:flex;align-items:center;gap:4px;cursor:pointer">
+          <input id="wl-cluster" type="checkbox"> Cluster
+        </label>
+        <button class="btn btn-sm" type="submit">+ Add</button>
+      </form>
+    </div>
+    <div class="panel-body">
+      <div class="wl-grid" id="wl-grid"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <span class="panel-title" id="table-title">Form 4 Open-Market Insider Buys</span>
+      <div class="toolbar">
+        <input class="search-input" id="search-input" type="search" placeholder="Search ticker, insider, company…">
+        <button class="btn btn-ghost btn-sm btn-toggle" id="tog-cluster" type="button">Cluster Buys</button>
+        <button class="btn btn-ghost btn-sm btn-toggle" id="tog-50k" type="button">&gt;$50k</button>
+        <button class="btn btn-ghost btn-sm btn-toggle" id="tog-100k" type="button">&gt;$100k</button>
+        <button class="btn btn-ghost btn-sm" id="reset-filters" type="button">Reset</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Filed</th>
+            <th>Ticker / Company</th>
+            <th>Insider &amp; Title</th>
+            <th>Signal</th>
+            <th class="num">Shares</th>
+            <th class="num">Price</th>
+            <th class="num">Total Value</th>
+            <th>Filing</th>
+          </tr>
+        </thead>
+        <tbody id="buys-body">
+          <tr><td colspan="8" class="empty">Loading Form 4 insider buys…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div>Informational market data only — not investment advice. Verify all filings directly on <a href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener noreferrer">sec.gov</a>.</div>
+  <div class="foot-links">
+    <a href="https://diaphano.us/insiders/" target="_blank" rel="noopener noreferrer">diaphano.us/insiders</a>
+    <a href="https://diaphano.us/api/" target="_blank" rel="noopener noreferrer">diaphano.us/api</a>
+    <a href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener noreferrer">SEC EDGAR</a>
+    <a id="footer-pro-link" href="https://diaphano.us/insiders/" target="_blank" rel="noopener noreferrer">Insider Pro</a>
+  </div>
+</footer>
+
+<script>
+const STATE = {
+  buys: [],
+  clusters: [],
+  watchlists: [],
+  source: 'loading',
+  updatedAt: null,
+  clusterOnly: false,
+  minValue: 0,
+};
+
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+function safeUrl(u) {
+  const s = String(u || '').trim();
+  return /^https?:\/\//i.test(s) ? s : 'https://www.sec.gov/edgar/search/';
+}
+
+function fmtUsd(n) {
+  const val = Number(n) || 0;
+  if (val >= 1e9) return '$' + (val / 1e9).toFixed(2) + 'B';
+  if (val >= 1e6) return '$' + (val / 1e6).toFixed(2) + 'M';
+  if (val >= 1e3) return '$' + (val / 1e3).toFixed(1) + 'K';
+  return '$' + val.toLocaleString('en-US', { maximumFractionDigits: 0 });
+}
+
+function fmtUsdFull(n) {
+  return '$' + (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+}
+
+function fmtShares(n) {
+  return (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+}
+
+function fmtPrice(n) {
+  return '$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+async function loadConfig() {
+  try {
+    const res = await fetch('/api/config');
+    if (!res.ok) return;
+    const cfg = await res.json();
+    if (cfg.proCheckoutUrl && /^https?:\/\//i.test(cfg.proCheckoutUrl)) {
+      document.getElementById('pro-cta').href = cfg.proCheckoutUrl;
+      document.getElementById('footer-pro-link').href = cfg.proCheckoutUrl;
+    }
+  } catch (_e) {}
+}
+
+async function loadData(force = false) {
+  const qs = force ? '?refresh=1' : '';
+  const [br, cr, wr] = await Promise.all([
+    fetch('/api/insiders/buys' + qs),
+    fetch('/api/insiders/clusters' + qs),
+    fetch('/api/watchlists'),
+  ]);
+  const bd = await br.json();
+  const cd = await cr.json();
+  const wd = await wr.json();
+
+  STATE.buys = bd.buys || [];
+  STATE.clusters = cd.clusters || [];
+  STATE.watchlists = wd.watchlists || [];
+  STATE.source = bd.source || 'fallback';
+  STATE.updatedAt = bd.updatedAt || null;
+
+  document.getElementById('storage-badge').textContent = wd.storage || 'in-memory';
+  updateSourceStatus();
+  renderClusters();
+  renderWatchlists();
+  renderTable();
+}
+
+function updateSourceStatus() {
+  const isLive = STATE.source === 'live';
+  const dot = document.getElementById('source-dot');
+  dot.className = 'dot' + (isLive ? ' live' : '');
+  document.getElementById('source-text').textContent = isLive ? 'LIVE · diaphano.us' : 'PREVIEW · fallback data';
+  document.getElementById('fallback-notice').classList.toggle('show', !isLive);
+  if (STATE.updatedAt) {
+    const stamp = STATE.updatedAt.replace('T', ' ').slice(0, 19) + 'Z';
+    document.getElementById('cached-at-lbl').textContent = 'cached ' + stamp;
+    document.getElementById('kpi-cache-sub').textContent = 'Cached ' + stamp;
+  }
+}
+
+function getFilteredBuys() {
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  return STATE.buys.filter((b) => {
+    if (STATE.clusterOnly && !b.is_cluster) return false;
+    if (STATE.minValue > 0 && (Number(b.value) || 0) < STATE.minValue) return false;
+    if (q) {
+      const hay = `${b.ticker} ${b.company} ${b.insider} ${b.title}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderKpis(rows) {
+  const totalVol = rows.reduce((sum, r) => sum + (Number(r.value) || 0), 0);
+  const clusterRows = rows.filter((r) => r.is_cluster).length;
+  const tickers = new Set(rows.map((r) => r.ticker).filter(Boolean));
+  const dates = rows.map((r) => r.filing_date).filter(Boolean).sort();
+  const latest = dates.length ? dates[dates.length - 1] : '—';
+
+  document.getElementById('kpi-volume').textContent = fmtUsd(totalVol);
+  document.getElementById('kpi-buys-sub').textContent = `${rows.length} matching transaction${rows.length === 1 ? '' : 's'}`;
+  document.getElementById('kpi-clusters').textContent = String(STATE.clusters.length);
+  document.getElementById('kpi-clusters-sub').textContent = `${clusterRows} rows in current view`;
+  document.getElementById('kpi-tickers').textContent = String(tickers.size);
+  document.getElementById('kpi-latest').textContent = latest;
+}
+
+function renderClusters() {
+  const grid = document.getElementById('clusters-grid');
+  if (!STATE.clusters.length) {
+    grid.innerHTML = '<div style="color:var(--muted);font-size:0.84rem">No active cluster buys detected in current window.</div>';
+    return;
+  }
+  grid.innerHTML = STATE.clusters.map((c) => `
+    <div class="cluster-card" data-ticker="${esc(c.ticker)}">
+      <div class="cluster-top">
+        <span class="ticker">${esc(c.ticker)}</span>
+        <span class="badge badge-cluster">${esc(c.insiders_count)} insiders</span>
+      </div>
+      <div class="company-sub">${esc(c.company)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px">
+        <span class="mono val-hi" style="font-size:0.96rem">${esc(fmtUsd(c.total_value))}</span>
+        <span class="mono" style="font-size:0.72rem;color:var(--muted)">${esc(c.latest_filing_date || '—')}</span>
+      </div>
+      ${c.insiders && c.insiders.length ? `<div class="company-sub" style="margin-top:5px">${esc(c.insiders.slice(0, 3).join(' · '))}</div>` : ''}
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.cluster-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      document.getElementById('search-input').value = card.dataset.ticker || '';
+      STATE.clusterOnly = true;
+      syncToggleButtons();
+      renderTable();
+    });
+  });
+}
+
+function renderWatchlists() {
+  const grid = document.getElementById('wl-grid');
+  if (!STATE.watchlists.length) {
+    grid.innerHTML = '<div style="color:var(--muted);font-size:0.82rem">No watchlists yet. Add a ticker or cluster threshold above.</div>';
+    return;
+  }
+  grid.innerHTML = STATE.watchlists.map((w) => {
+    const parts = [];
+    if (w.ticker) parts.push(`ticker:${w.ticker}`);
+    else if (w.keyword) parts.push(`kw:${w.keyword}`);
+    if (w.clusterOnly) parts.push('cluster');
+    if (w.minValue > 0) parts.push(`>=${fmtUsd(w.minValue)}`);
+    return `
+      <div class="wl-card${w.enabled ? '' : ' paused'}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <strong style="font-size:0.86rem">${esc(w.label)}</strong>
+          <span class="badge ${w.clusterOnly ? 'badge-cluster' : 'badge-buy'}">${esc(w.liveHits || 0)} hits</span>
+        </div>
+        <div class="mono" style="font-size:0.72rem;color:var(--muted);margin:6px 0 9px">${esc(parts.join(' · ') || 'all buys')}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" data-action="apply" data-id="${esc(w.id)}" type="button">Apply</button>
+          <button class="btn btn-ghost btn-sm" data-action="toggle" data-id="${esc(w.id)}" data-enabled="${w.enabled ? '1' : '0'}" type="button">${w.enabled ? 'Pause' : 'Resume'}</button>
+          <button class="btn btn-ghost btn-sm" data-action="delete" data-id="${esc(w.id)}" type="button">Delete</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  grid.querySelectorAll('button[data-action]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      if (action === 'apply') {
+        const wl = STATE.watchlists.find((x) => x.id === id);
+        if (!wl) return;
+        document.getElementById('search-input').value = wl.ticker || wl.keyword || '';
+        STATE.clusterOnly = Boolean(wl.clusterOnly);
+        STATE.minValue = Number(wl.minValue) || 0;
+        syncToggleButtons();
+        renderTable();
+      } else if (action === 'toggle') {
+        const enabled = btn.dataset.enabled === '1';
+        await fetch('/api/watchlists/' + encodeURIComponent(id), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled: !enabled }),
+        });
+        await refreshWatchlists();
+      } else if (action === 'delete') {
+        await fetch('/api/watchlists/' + encodeURIComponent(id), { method: 'DELETE' });
+        await refreshWatchlists();
+      }
+    });
+  });
+}
+
+async function refreshWatchlists() {
+  const res = await fetch('/api/watchlists');
+  const wd = await res.json();
+  STATE.watchlists = wd.watchlists || [];
+  renderWatchlists();
+}
+
+function syncToggleButtons() {
+  document.getElementById('tog-cluster').classList.toggle('active-amber', STATE.clusterOnly);
+  document.getElementById('tog-50k').classList.toggle('active', STATE.minValue === 50000);
+  document.getElementById('tog-100k').classList.toggle('active', STATE.minValue === 100000);
+}
+
+function renderTable() {
+  const rows = getFilteredBuys();
+  renderKpis(rows);
+  document.getElementById('table-title').textContent = `Form 4 Open-Market Insider Buys (${rows.length})`;
+  const body = document.getElementById('buys-body');
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="8" class="empty">No Form 4 insider buys match your active filters.</td></tr>';
+    return;
+  }
+  body.innerHTML = rows.map((b) => `
+    <tr>
+      <td class="mono" style="white-space:nowrap;font-size:0.78rem;color:var(--muted)">${esc(b.filing_date || '—')}</td>
+      <td>
+        <span class="ticker">${esc(b.ticker || '—')}</span>
+        <div class="company-sub">${esc(b.company || '')}</div>
+      </td>
+      <td>
+        <strong>${esc(b.insider || '—')}</strong>
+        <div class="company-sub">${esc(b.title || 'Officer / Director')}</div>
+      </td>
+      <td>
+        ${b.is_cluster
+          ? `<span class="badge badge-cluster">Cluster · ${esc(b.cluster_count || 2)}</span>`
+          : '<span class="badge badge-buy">Open Mkt Buy</span>'}
+      </td>
+      <td class="num mono">${esc(fmtShares(b.shares))}</td>
+      <td class="num mono">${esc(fmtPrice(b.price))}</td>
+      <td class="num mono ${Number(b.value) >= 100000 ? 'val-hi' : ''}">${esc(fmtUsdFull(b.value))}</td>
+      <td style="white-space:nowrap"><a class="mono" style="font-size:0.76rem" href="${esc(safeUrl(b.sec_url))}" target="_blank" rel="noopener noreferrer">SEC Form 4 ↗</a></td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('search-input').addEventListener('input', renderTable);
+document.getElementById('tog-cluster').addEventListener('click', () => {
+  STATE.clusterOnly = !STATE.clusterOnly;
+  syncToggleButtons();
+  renderTable();
+});
+document.getElementById('tog-50k').addEventListener('click', () => {
+  STATE.minValue = STATE.minValue === 50000 ? 0 : 50000;
+  syncToggleButtons();
+  renderTable();
+});
+document.getElementById('tog-100k').addEventListener('click', () => {
+  STATE.minValue = STATE.minValue === 100000 ? 0 : 100000;
+  syncToggleButtons();
+  renderTable();
+});
+document.getElementById('reset-filters').addEventListener('click', () => {
+  document.getElementById('search-input').value = '';
+  STATE.clusterOnly = false;
+  STATE.minValue = 0;
+  syncToggleButtons();
+  renderTable();
+});
+document.getElementById('refresh-btn').addEventListener('click', () => loadData(true));
+document.getElementById('wl-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const label = document.getElementById('wl-label').value.trim();
+  const ticker = document.getElementById('wl-ticker').value.trim().toUpperCase();
+  const minValue = Number(document.getElementById('wl-min').value) || 0;
+  const clusterOnly = document.getElementById('wl-cluster').checked;
+  if (!label) return;
+  await fetch('/api/watchlists', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ label, ticker, keyword: ticker, minValue, clusterOnly }),
+  });
+  document.getElementById('wl-label').value = '';
+  document.getElementById('wl-ticker').value = '';
+  document.getElementById('wl-min').value = '';
+  document.getElementById('wl-cluster').checked = false;
+  await refreshWatchlists();
+});
+
+loadConfig();
+loadData();
+</script>
+</body>
+</html>
